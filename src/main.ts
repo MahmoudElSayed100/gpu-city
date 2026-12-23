@@ -13,6 +13,11 @@ import { training } from './screens/training';
 import type { Ctx, Screen } from './screens/types';
 import { el, svg } from './ui/dom';
 
+// WebKit can run this file before the stylesheet has arrived, and the page measures itself while it starts.
+const sheet = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
+if (sheet && !sheet.sheet)
+  await new Promise((done) => ['load', 'error'].forEach((e) => sheet.addEventListener(e, done)));
+
 interface Part {
   id: string;
   name: string;

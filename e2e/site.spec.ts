@@ -23,6 +23,16 @@ test('opens with one button and runs to the message', async ({ page }) => {
   await expect(page.locator('#move-1F')).toBeInViewport({ ratio: 1 });
 });
 
+test('starts properly when the stylesheet arrives late', async ({ page }) => {
+  await page.route('**/*.css', async (route) => {
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue();
+  });
+  await page.goto('./');
+  await expect.poll(() => page.evaluate(() => document.querySelector('k-title canvas')?.getBoundingClientRect().height ?? 0)).toBeGreaterThan(30);
+  await expect(page.locator('#run')).toBeInViewport({ ratio: 1 });
+});
+
 test('a perfect round is recognised as 1F1B', async ({ page }) => {
   await page.goto('./#schedule');
   await play(page, ONE_F_ONE_B);
