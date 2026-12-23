@@ -142,8 +142,8 @@ test('the playhead matches the city, also after a resize', async ({ page }) => {
   await page.keyboard.press('3');
   const at = () => page.evaluate(() => {
     const chart = document.querySelector('#training .timeline')!.getBoundingClientRect();
-    const head = document.querySelector('#training .playhead')!.getBoundingClientRect();
-    return (head.x - chart.x) / chart.width;
+    const head = document.querySelector('#training .playhead')?.getBoundingClientRect(); // drawn one frame later
+    return head ? (head.x - chart.x) / chart.width : 0;
   });
   await expect.poll(at).toBeGreaterThan(0.3);
   await page.setViewportSize({ width: 1024, height: 768 });

@@ -13,7 +13,8 @@ import { training } from './screens/training';
 import type { Ctx, Screen } from './screens/types';
 import { el, svg } from './ui/dom';
 
-// WebKit can run this file before the stylesheet has arrived, and the page measures itself while it starts.
+// WebKit can run this file before the stylesheet has arrived. A link to a section would then scroll to the wrong place,
+// and the timeline would read the wrong text size.
 const sheet = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
 if (sheet && !sheet.sheet)
   await new Promise((done) => ['load', 'error'].forEach((e) => sheet.addEventListener(e, done)));
