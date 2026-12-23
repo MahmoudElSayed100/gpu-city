@@ -1,6 +1,6 @@
 import { cityAt } from '../city/state';
-import { type Move, ROUND, compare, isDone, nextMb, simulateMoves, whyNot } from '../engine/game';
-import { type Kind, type PlacedJob, type Transfer, ordersFor, run, simulate } from '../engine/pipeline';
+import { type Move, ROUND, compare, idleSteps, isDone, nextMb, simulateMoves, whyNot } from '../engine/game';
+import { type Kind, type PlacedJob, type Simulation, type Transfer, ordersFor, run, simulate } from '../engine/pipeline';
 import { el, reducedMotion } from '../ui/dom';
 import { Timeline } from '../ui/timeline';
 import type { Ctx, Screen } from './types';
@@ -114,7 +114,7 @@ export function scheduler(ctx: Ctx): Screen {
     timeline.set(sim, { span: Math.max(10, sim.makespan), unit: 'steps', label: 'Your schedule so far' });
     timeline.setTime(null);
     counted(time, sim.makespan);
-    counted(waiting, sim.jobs.reduce((n, j) => n + j.start - j.free, 0));
+    counted(waiting, idleSteps(sim));
     undo.disabled = restart.disabled = moves.length === 0;
     for (const { stage, pips, count, buttons } of controls) {
       const held = nextMb(moves, stage, 'F') - nextMb(moves, stage, 'B');
@@ -146,7 +146,7 @@ export function scheduler(ctx: Ctx): Screen {
     const peak = Math.max(...c.mine.peakHeld);
     const other = new Timeline(true);
     const span = Math.max(c.mine.makespan, rival.makespan);
-    const pct = (x: number) => `${Math.round(x * 100)}%`;
+    const waited = (s: Simulation) => `${idleSteps(s)} (${Math.round(s.idle * 100)}%)`;
     const cell = (a: string, b: string, name: string) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, a), el('td', {}, b));
     result.replaceChildren(
       el('h3', {}, demonstrated ? 'This is 1F1B.' : c.title),
@@ -157,7 +157,7 @@ export function scheduler(ctx: Ctx): Screen {
         el('thead', {}, el('tr', {}, el('td'), el('th', { scope: 'col' }, demonstrated ? '1F1B' : 'You'), el('th', { scope: 'col' }, rivalName))),
         el('tbody', {},
           cell(`${c.mine.makespan} steps`, `${rival.makespan} steps`, 'Time'),
-          cell(pct(c.mine.idle), pct(rival.idle), 'GPU time spent waiting'),
+          cell(waited(c.mine), waited(rival), 'Steps spent waiting'),
           cell(c.mine.peakHeld.join(' and '), rival.peakHeld.join(' and '), 'Peak held, GPU 1 and 2'))),
       el('div', { class: 'other' }, el('p', { class: 'small' }, `${rivalName} on the same round`), other.node),
       el('div', { class: 'row' },
@@ -184,7 +184,7 @@ export function scheduler(ctx: Ctx): Screen {
       show.textContent = 'Continue 1F1B';
       return;
     }
-    if (!demo) reset();
+    if (!demo || isDone(moves)) reset();
     show.textContent = 'Pause';
     const step = () => {
       const all = referenceMoves();

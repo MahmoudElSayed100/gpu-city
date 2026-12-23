@@ -43,13 +43,12 @@ function hero(): Part {
   tag.textContent = '// PIPELINE PARALLELISM';
   const typed = document.createElement('k-typed');
   typed.setAttribute('lines', '> two buildings, one road|> blue goes out, orange comes back|> dark windows cost money');
-  const stage = el('div', { class: 'stage' }, canvas);
+  const stage = el('div', { class: 'stage' }, canvas, el('span', { class: 'model' }, 'simplified model'));
   const root = el('header', { class: 'k-hero', id: 'city' },
     el('div', { class: 'words' }, el('p', { class: 'k-pre' }, tag), el('h1', {}, title), typed, panel),
     stage,
     el('div', { class: 'k-meta wide-only' },
-      el('div', {}, el('span', { class: 'k-wheel', 'aria-hidden': 'true' }), ' scroll to run it yourself'),
-      el('div', {}, 'simplified model')));
+      el('div', {}, el('span', { class: 'k-wheel', 'aria-hidden': 'true' }), ' scroll to run it yourself')));
   return { id: 'city', name: 'The city', root, target: root, stage, city: new City(canvas), panel, make: (ctx) => opening(ctx, () => kit.openTerminal()), screen: {} };
 }
 
@@ -106,7 +105,7 @@ const steps = el('nav', { class: 'steps', 'aria-label': 'Steps' },
   el('span', { class: 'k-pre' }, 'mahmoud@ai:', el('b', {}, '~/gpu-city'), '$'),
   ...parts.map((p, i) => el('a', { href: `#${p.id}`, onclick: (e: Event) => { e.preventDefault(); go(i); } }, el('b', {}, String(i + 1)), ' ', p.name.replace(',', ''))));
 const keys = el('div', { class: 'keys', 'aria-hidden': 'true' },
-  ...[['← →', 'step'], ['1–5', 'jump'], ['Space', 'play'], ['R', 'reset'], ['Q', 'QR code'], ['L', 'light or dark'], ['F', 'full screen'], ['Esc', 'leave']]
+  ...[['← →', 'step'], ['1–5', 'jump'], ['Space', 'play'], ['R', 'reset'], ['Q', 'QR code'], ['D', 'light or dark'], ['F', 'full screen'], ['Esc', 'leave']]
     .map(([k, t]) => el('span', {}, el('kbd', {}, k), ' ', t)));
 const overlay = el('dialog', { class: 'qr', 'aria-label': 'QR code', onclick: () => overlay.close() },
   el('img', { src: qr, alt: 'QR code for elsayed.engineer/gpu-city' }),
@@ -141,6 +140,13 @@ function setPresenting(on: boolean, fullscreen = true) {
   }
 }
 
+// The browser keeps the first Esc for itself when it leaves full screen, so treat that as leaving presenter mode too.
+let keepPresenting = false;
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && presenting() && !keepPresenting) setPresenting(false);
+  keepPresenting = false;
+});
+
 // Capture, so that these keys win over the ones of the page while presenting.
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -164,7 +170,7 @@ addEventListener('keydown', (e) => {
   if (key === 'PageDown' || (key === 'ArrowRight' && !slider)) return done(), go(active + 1);
   if (key === 'PageUp' || (key === 'ArrowLeft' && !slider)) return done(), go(active - 1);
   if (key >= '1' && key <= '5') return done(), go(+key - 1);
-  if (key === 'l') return done(), kit.theme.set(kit.theme.get() === 'light' ? 'dark' : 'light');
+  if (key === 'd') return done(), kit.theme.set(kit.theme.get() === 'light' ? 'dark' : 'light');
   if (key === 'r') {
     done();
     start(parts[active]);
@@ -172,6 +178,7 @@ addEventListener('keydown', (e) => {
   }
   if (key === 'f') {
     done();
+    keepPresenting = !!document.fullscreenElement;
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
     return;
   }

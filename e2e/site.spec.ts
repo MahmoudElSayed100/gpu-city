@@ -17,7 +17,7 @@ test('opens with one button and runs to the message', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('GPU City');
   await page.click('#run');
-  await expect(page.getByText('This project makes it travel through the simulated network.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('This project will make it travel through the simulated network.')).toBeVisible({ timeout: 15_000 });
   await page.click('#to-game');
   await expect(page.locator('#move-1F')).toBeInViewport({ ratio: 1 });
 });
@@ -94,6 +94,111 @@ test('the theme choice is shared with elsayed.engineer', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('elsayed-theme'))).toBe('light');
 });
 
+for (const [width, height] of [[375, 553], [320, 568], [360, 640], [390, 664], [740, 340], [844, 340], [932, 380]])
+  test(`the start button is on the first screen at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await expect(page.locator('#run')).toBeInViewport({ ratio: 1 });
+    const box = (await page.locator('#run').boundingBox())!;
+    expect(height - box.y - box.height).toBeGreaterThanOrEqual(8);
+    const stage = (await page.locator('#city .stage').boundingBox())!;
+    expect(stage.height).toBeGreaterThan(140);
+    await expect(page.locator('#city .model')).toBeVisible();
+  });
+
+test('a whole round can be played with the keyboard', async ({ page }) => {
+  await page.goto('./?present#schedule');
+  const keys: Record<string, string> = { '1F': 'a', '1B': 's', '2F': 'k', '2B': 'l' };
+  for (const m of ONE_F_ONE_B.split(' ')) await page.keyboard.press(keys[m]);
+  await expect(page.getByText('You matched 1F1B.')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+  await page.keyboard.press('d');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('space starts the demonstration again after it has finished', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./?present#schedule');
+  await page.keyboard.press(' ');
+  await page.clock.runFor(12_000);
+  await expect(page.getByText('This is 1F1B.')).toBeVisible();
+  await page.keyboard.press(' ');
+  await expect(page.locator('#move-1F')).toContainText('Forward 2');
+});
+
+test('the playhead matches the city, also after a resize', async ({ page }) => {
+  await page.goto('./?present');
+  await page.keyboard.press('3');
+  const at = () => page.evaluate(() => {
+    const chart = document.querySelector('#training .timeline')!.getBoundingClientRect();
+    const head = document.querySelector('#training .playhead')!.getBoundingClientRect();
+    return (head.x - chart.x) / chart.width;
+  });
+  await expect.poll(at).toBeGreaterThan(0.3);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(at).toBeGreaterThan(0.3);
+  expect(await at()).toBeLessThan(0.5);
+});
+
+test('blocks of a dense timeline stay readable and can be tapped on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('./#training');
+  await page.locator('#mb').fill('8');
+  await page.locator('#speed').fill('0');
+  await page.locator('#training button[value="4"]').click();
+  const block = page.getByRole('button', { name: 'Backward 5 on GPU 3' });
+  expect((await block.boundingBox())!.width).toBeGreaterThan(15);
+  await block.click();
+  await expect(page.locator('.detail')).toContainText('GPU 3 runs backward 5');
+  const name = (await page.locator('#training .lane').first().boundingBox())!;
+  expect(name.x).toBeGreaterThan(0);
+  expect(name.x).toBeLessThan(60);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('presenter text is never tiny', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const id of ['city', 'schedule', 'training', 'formula', 'project']) {
+    await page.goto(`./?present#${id}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('[data-active] *')]
+      .filter((e) => e.getClientRects().length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+      .filter((e) => !(e instanceof SVGElement) && !e.closest('k-title') && parseFloat(getComputedStyle(e).fontSize) < 12.9)
+      .map((e) => `${e.className} ${e.textContent}`));
+    expect(small, id).toEqual([]);
+  }
+});
+
+test('leaving full screen leaves presenter mode, unless F did it', async ({ page }) => {
+  await page.goto('./');
+  await page.keyboard.press('p');
+  const full = () => page.evaluate(() => !!document.fullscreenElement);
+  await expect.poll(full).toBe(true);
+  await page.keyboard.press('f');
+  await expect.poll(full).toBe(false);
+  await expect(page.locator('body')).toHaveClass(/presenting/);
+  await page.keyboard.press('f');
+  await expect.poll(full).toBe(true);
+  await page.evaluate(() => document.exitFullscreen()); // what the browser does on Esc
+  await expect(page.locator('body')).not.toHaveClass(/presenting/);
+});
+
+test('with reduced motion the run is a series of still pictures', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.click('#run');
+  const pictures = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    const canvas = document.querySelector<HTMLCanvasElement>('#city .stage canvas')!;
+    for (const end = performance.now() + 2500; performance.now() < end; ) {
+      await new Promise(requestAnimationFrame);
+      seen.add(canvas.toDataURL('image/jpeg', 0.3));
+    }
+    return seen.size;
+  });
+  expect(pictures).toBeGreaterThan(1);
+  expect(pictures).toBeLessThanOrEqual(6);
+});
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -150,8 +255,6 @@ for (const theme of ['dark', 'light'])
       await page.goto(`./#${id}`);
       if (id === 'schedule') await play(page, '1F 1F 2F');
       const { violations } = await new AxeBuilder({ page })
-        // Two labels inside the shared site kit, which is copied unchanged.
-        .exclude('.k-nav .k-logo').exclude('button[aria-label="Open the terminal"]')
         .analyze();
       expect(violations.map((v) => `${id}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
     }

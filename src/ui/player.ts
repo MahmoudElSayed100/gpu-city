@@ -1,3 +1,8 @@
+import { reducedMotion } from './dom';
+
+/** With reduced motion, a run is shown as this many still pictures. */
+const STILLS = 12;
+
 /** A playhead that moves through model time. */
 export class Player {
   t = 0;
@@ -5,6 +10,7 @@ export class Player {
   playing = false;
   private last = 0;
   private frame = 0;
+  private still = -1;
 
   /** `seconds` is how long the whole schedule takes on screen. */
   constructor(
@@ -45,6 +51,11 @@ export class Player {
     this.t = Math.min(this.end, this.t + (dt * this.end) / this.seconds());
     if (this.t >= this.end) this.playing = false;
     else this.frame = requestAnimationFrame(this.tick);
+    if (reducedMotion() && this.playing) {
+      const still = Math.floor((this.t / this.end) * STILLS);
+      if (still === this.still) return;
+      this.still = still;
+    }
     this.onChange(this.t, this.playing);
   };
 }

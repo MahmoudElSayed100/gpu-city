@@ -8,9 +8,9 @@
 
 ## What it explains
 
-A large AI model can be split over several GPUs. Each GPU sends its results (activations) to the next one, and receives corrections (gradients) back. This is pipeline parallelism, and every GPU spends part of its time waiting for the network.
+A large AI model can be split over several GPUs. Each GPU sends its results (activations) to the next one, and receives corrections (gradients) back. This is pipeline parallelism, and every GPU spends part of its time waiting for data from its neighbours.
 
-[SimAI](https://github.com/aliyun/SimAI) simulates the training of large models. In its open-source version, pipeline traffic is not simulated: [a formula](https://github.com/aliyun/SimAI/blob/a57d765c5478f319c5f5ab6fdc53f9cc7f461743/astra-sim-alibabacloud/astra-sim/workload/Layer.cc#L734-L737) estimates its cost. The university project behind this page adds the real traffic to the ns-3 simulation, in the 1F1B order used by Megatron. GPU City is its interactive companion.
+[SimAI](https://github.com/aliyun/SimAI) simulates the training of large models. In its open-source version, pipeline traffic is not simulated: [a formula](https://github.com/aliyun/SimAI/blob/a57d765c5478f319c5f5ab6fdc53f9cc7f461743/astra-sim-alibabacloud/astra-sim/workload/Layer.cc#L734-L737) estimates its cost. The goal of the university project behind this page is to add the real traffic to the ns-3 simulation, in the 1F1B order used by Megatron. GPU City is its interactive companion.
 
 | Section | What you do |
 | --- | --- |
@@ -22,7 +22,9 @@ A large AI model can be split over several GPUs. Each GPU sends its results (act
 
 ## The point many explanations miss
 
-In the ideal case, 1F1B is **not faster** than running all forward passes first. Both finish together, with the same idle share of (p − 1) / (m + p − 1) for p GPUs and m micro-batches. What 1F1B saves is **memory**: a GPU holds the activations of at most p micro-batches instead of all m. The game is built around that trade-off, and with a slower network the page shows when 1F1B even takes longer.
+In the ideal case, 1F1B is **not faster** than running all forward passes first. Both finish together, with the same idle share of (p − 1) / (m + p − 1) for p GPUs and m micro-batches. What 1F1B saves is **memory**: a GPU holds the activations of at most p micro-batches instead of all m. The game is built around that trade-off, and with a real network the page shows that 1F1B can take longer, or sometimes less.
+
+The Megatron-LM paper writes the same idle time as (p − 1) / m, because it divides by the ideal compute time instead of the total time. For 2 GPUs and 4 micro-batches that is 25%, and 20% of the total.
 
 ## The model
 
@@ -47,7 +49,7 @@ Open the page with [`?present`](https://elsayed.engineer/gpu-city/?present), or 
 | 1 to 5 | Jump to a step |
 | Space | Play or pause, and show 1F1B on step 2 |
 | A S K L | Forward and backward on GPU 1 and GPU 2 |
-| R, Q, L, F, Esc | Reset, QR code, light or dark, full screen, leave |
+| R, Q, D, F, Esc | Reset, QR code, light or dark, full screen, leave |
 
 ## Run it
 

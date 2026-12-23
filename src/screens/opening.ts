@@ -11,9 +11,9 @@ const INTRO = 'A large AI model can be split over several GPUs. Each building is
 const STORY: [number, string][] = [
   [0, 'Blue trucks carry activations to the next GPU.'],
   [0.4, 'Orange cars carry gradients back.'],
-  [0.72, 'A dark building is a GPU that waits for the network.'],
+  [0.72, 'A dark building is a GPU with nothing to do yet: it waits for the other GPU.'],
 ];
-const MESSAGE = 'Open-source SimAI estimates this traffic with a formula. This project makes it travel through the simulated network.';
+const MESSAGE = 'Open-source SimAI estimates this traffic with a formula. This project will make it travel through the simulated network.';
 
 export function opening(ctx: Ctx, openTerminal: () => void): Screen {
   const sim = run('1f1b', trainingConfig(2, 3, 50));

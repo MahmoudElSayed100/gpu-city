@@ -30,6 +30,7 @@ export function training(ctx: Ctx): Screen {
 
   const player = new Player(() => 12, (t, playing) => {
     timeline.setTime(t);
+    if (playing) timeline.follow();
     play.textContent = playing ? 'Pause' : t > 0 && t < player.end ? 'Continue' : 'Play';
     const focus = selected
       ? { stage: selected.type === 'job' ? selected.item.stage : undefined, link: selected.type === 'transfer' ? selected.item.link : undefined, kind: selected.item.kind, mb: selected.item.mb }
@@ -43,6 +44,7 @@ export function training(ctx: Ctx): Screen {
       unit: 'ms',
       label: 'Timeline of the schedule',
       selected,
+      minBlock: ctx.presenting() ? undefined : 18,
       onSelect: (s) => {
         selected = s;
         player.pause();
@@ -67,7 +69,7 @@ export function training(ctx: Ctx): Screen {
     stats.time.textContent = `${Math.round(sim.makespan)} ms`;
     stats.idle.textContent = `${Math.round(sim.idle * 100)}%`;
     stats.held.textContent = String(maxHeld(sim));
-    note.textContent = insight(cfg);
+    note.textContent = insight(cfg, name);
     mbOut.textContent = String(mb);
     speedOut.textContent = speedName(SPEEDS[speed]);
     mbInput.value = String(mb);
@@ -75,6 +77,7 @@ export function training(ctx: Ctx): Screen {
     speedInput.setAttribute('aria-valuetext', speedName(SPEEDS[speed]));
     for (const g of [scheduleGroup, stageGroup]) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.value === (g === stageGroup ? String(stages) : name)));
     fillTable();
+    timeline.node.parentElement!.scrollLeft = 0;
     player.load(sim.makespan);
     if (autoplay && !reducedMotion()) player.play();
     else player.seek(sim.makespan * 0.35);
@@ -98,7 +101,7 @@ export function training(ctx: Ctx): Screen {
   const speedOut = el('output', { for: 'speed' });
   const speedInput = el('input', { id: 'speed', type: 'range', min: 0, max: SPEEDS.length - 1, step: 1, oninput: () => { speed = +speedInput.value; update(); } });
 
-  ctx.chart.append(timeline.node, el('div', { class: 'under' }, play, detail));
+  ctx.chart.append(el('div', { class: 'scroll', onscroll: () => timeline.pinNames() }, timeline.node), el('div', { class: 'under' }, play, detail));
   ctx.panel.append(
     scheduleGroup,
     el('div', { class: 'sliders' },

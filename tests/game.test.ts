@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Move, ROUND, compare, isDone, simulateMoves, whyNot } from '../src/engine/game';
+import { type Move, ROUND, compare, idleSteps, isDone, simulateMoves, whyNot } from '../src/engine/game';
 import { ordersFor } from '../src/engine/pipeline';
 
 const options: Move[] = [0, 1].flatMap((stage) => [{ stage, kind: 'F' as const }, { stage, kind: 'B' as const }]);
@@ -54,6 +54,23 @@ describe('the round', () => {
       if (c.verdict === 'slower') expect(peak).toBe(2);
       if (c.verdict === 'slower-more-memory') expect(peak).toBeGreaterThan(2);
     }
+  });
+  it('says who held more, and never that 1F1B leaves no GPU waiting', () => {
+    for (const m of rounds.values()) {
+      const c = compare(m);
+      const more = c.mine.peakHeld.map((n, s) => n > c.reference.peakHeld[s]);
+      if (/same memory/.test(c.text)) expect(c.mine.peakHeld).toEqual(c.reference.peakHeld);
+      if (/GPU 2 held/.test(c.text)) expect(more[1]).toBe(true);
+      expect(c.text).not.toMatch(/keeps both busy\b/);
+    }
+    expect(compare(play('F1 F1 F2 F2 B2 B1 B2 F1 F2 B1 B2 F1 F2 B1 B2 B1')).text).toMatch(/^GPU 2 held 2 micro-batches at once instead of 1/);
+  });
+  it('counts waiting the same way everywhere: the whole hatched area', () => {
+    for (const m of rounds.values()) {
+      const s = simulateMoves(m);
+      expect(idleSteps(s)).toBe(2 * s.makespan - 16);
+    }
+    expect(idleSteps(compare(rounds.values().next().value!).reference)).toBe(4);
   });
   it('explains illegal moves', () => {
     expect(whyNot([], { stage: 1, kind: 'F' })).toMatch(/GPU 1 must run forward 1/);

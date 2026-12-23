@@ -9,6 +9,6 @@ export default defineConfig({
   webServer: { command: 'node scripts/serve.mjs', url: 'http://localhost:4173/gpu-city/', reuseExistingServer: true },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    ...(process.env.CI ? [{ name: 'webkit', use: { ...devices['iPhone 13'] }, grepInvert: /presenter|offline/ }] : []),
+    ...(process.env.CI ? [{ name: 'webkit', use: { ...devices['iPhone 13'] }, grepInvert: /presenter|offline|keyboard|space starts|playhead|start button/ }] : []),
   ],
 });

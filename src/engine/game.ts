@@ -39,6 +39,9 @@ export function whyNot(moves: Move[], { stage, kind }: Move, cfg: Config = ROUND
 
 export const simulateMoves = (moves: Move[], cfg: Config = ROUND): Simulation => simulate(cfg, ordersFromMoves(moves, cfg));
 
+/** GPU steps without work, from the start to the last job: the hatched area of the timeline. */
+export const idleSteps = (s: Simulation) => Math.round(s.idle * s.makespan * s.config.stages);
+
 export type Verdict = 'same' | 'more-memory' | 'slower-less-memory' | 'slower' | 'slower-more-memory';
 
 export interface Comparison {
@@ -80,13 +83,13 @@ export function compare(moves: Move[], cfg: Config = ROUND): Comparison {
     return result(
       'slower-less-memory',
       'Light on memory, but slow.',
-      `You held only ${peak} micro-batch at a time, but took ${steps(extra)} longer because one GPU was often waiting. 1F1B holds ${refPeak} and keeps both busy.`,
+      `You held only ${peak} micro-batch at a time, but took ${steps(extra)} longer because one GPU was often waiting. 1F1B holds ${refPeak} and keeps both busier.`,
     );
   if (peak === refPeak)
     return result(
       'slower',
       `${steps(extra)} behind 1F1B.`,
-      `You used the same peak memory, but left GPUs waiting longer. 1F1B takes ${steps(reference.makespan)}, you took ${mine.makespan}.`,
+      `${total(mine) === total(reference) ? 'You used the same memory' : `GPU 2 held ${mine.peakHeld[1]} micro-batches at once instead of ${reference.peakHeld[1]}`}, ${total(mine) === total(reference) ? 'but' : 'and you'} left GPUs waiting longer. 1F1B takes ${steps(reference.makespan)}, you took ${mine.makespan}.`,
     );
   return result(
     'slower-more-memory',

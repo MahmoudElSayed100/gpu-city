@@ -11,6 +11,8 @@ export interface TimelineOptions {
   selected?: Selection | null;
   onSelect?: (s: Selection | null) => void;
   onSeek?: (t: number) => void;
+  /** Narrowest block in pixels. The chart gets wider than its box and scrolls when it needs to. */
+  minBlock?: number;
 }
 
 const same = (a: Selection | null | undefined, b: Selection) =>
@@ -25,6 +27,8 @@ export class Timeline {
   private sim?: Simulation;
   private opts?: TimelineOptions;
   private width = 0;
+  private time: number | null = null;
+  private names: SVGElement[] = [];
 
   constructor(private compact = false) {
     this.node = svg('svg', { class: 'timeline', role: 'group' }) as SVGSVGElement;
@@ -51,12 +55,29 @@ export class Timeline {
     this.sim = sim;
     this.opts = opts;
     this.node.setAttribute('aria-label', opts.label);
+    const shortest = Math.min(...sim.jobs.map((j) => j.end - j.start));
+    this.node.style.minWidth = opts.minBlock && sim.jobs.length ? `${Math.ceil(60 + (opts.span / shortest) * opts.minBlock)}px` : '';
     this.render();
   }
 
   setTime(t: number | null) {
+    this.time = t;
     this.playhead.style.display = t === null ? 'none' : '';
     if (t !== null) this.playhead.style.transform = `translateX(${this.x(t)}px)`;
+  }
+
+  /** Scrolls a long chart so that the playhead stays in view. */
+  follow() {
+    const box = this.node.parentElement;
+    if (!box || this.time === null || box.scrollWidth <= box.clientWidth + 1) return;
+    const at = this.x(this.time) - box.scrollLeft;
+    if (at > box.clientWidth * 0.8 || at < box.clientWidth * 0.2) box.scrollLeft = this.x(this.time) - box.clientWidth * 0.3;
+  }
+
+  /** Keeps the GPU names in view while a long chart scrolls under them. */
+  pinNames() {
+    const by = this.node.parentElement?.scrollLeft ?? 0;
+    for (const n of this.names) n.setAttribute('transform', `translate(${by} 0)`);
   }
 
   private render() {
@@ -92,15 +113,19 @@ export class Timeline {
         const box = this.node.getBoundingClientRect();
         opts.onSeek!(((e.clientX - box.left - left) / (width - left - right)) * span);
       };
-      surface.addEventListener('pointerdown', (e) => {
+      // On a chart that scrolls, a drag scrolls and a tap seeks.
+      const box = this.node.parentElement;
+      const scrolls = !!box && box.scrollWidth > box.clientWidth + 1;
+      surface.classList.toggle('scrolls', scrolls);
+      if (scrolls) surface.addEventListener('click', (e) => seek(e as PointerEvent));
+      else surface.addEventListener('pointerdown', (e) => {
         (surface as SVGElement).setPointerCapture((e as PointerEvent).pointerId);
         seek(e as PointerEvent);
       });
-      surface.addEventListener('pointermove', (e) => (e as PointerEvent).buttons && seek(e as PointerEvent));
+      if (!scrolls) surface.addEventListener('pointermove', (e) => (e as PointerEvent).buttons && seek(e as PointerEvent));
     }
 
     for (let s = 0; s < p; s++) {
-      add(svg('text', { x: 0, y: y(s) + row / 2, class: 'lane', 'font-size': fs }, `GPU ${s + 1}`));
       add(svg('rect', { x: x(0), y: y(s) + 1, width: x(span) - x(0), height: row - 2, class: 'idle-bg', 'pointer-events': 'none' }));
       // Hatching shows through wherever no job covers it: that is idle time.
       if (sim.makespan) add(svg('rect', { x: x(0), y: y(s) + 1, width: x(sim.makespan) - x(0), height: row - 2, fill: `url(#${id})`, 'pointer-events': 'none' }));
@@ -172,9 +197,17 @@ export class Timeline {
     }
     add(svg('text', { x: 0, y: height - 3, 'font-size': fs * 0.85, class: 'tick-label' }, opts.unit));
 
+    this.names = [];
+    for (let s = 0; s < p; s++)
+      this.names.push(add(svg('g', {},
+        svg('rect', { x: 0, y: y(s), width: left - 2, height: row, class: 'lane-bg' }),
+        svg('text', { x: 0, y: y(s) + row / 2, class: 'lane', 'font-size': fs }, `GPU ${s + 1}`))));
+    this.pinNames();
+
     this.playhead.setAttribute('y1', '0');
     this.playhead.setAttribute('y2', String(base));
     add(this.playhead);
+    this.setTime(this.time);
 
     // One tab stop for the whole chart, arrow keys inside it, in time order.
     hits.sort((a, b) => a.t - b.t).forEach((h, i) => h.node.setAttribute('tabindex', i === 0 ? '0' : '-1'));

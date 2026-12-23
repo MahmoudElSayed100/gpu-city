@@ -3,7 +3,7 @@
   /* The two directions of traffic. Data colours, used for nothing else. */
   --fwd: #3d8bfd; --bwd: #e0721f; --fwd-wire: #6ea8ff; --bwd-wire: #f0934d;
   --on-block: #07070d; --held: #a9ccff;
-  --off: #1c1c30; --off-text: #9a9ab4; --idle: #0b0b15; --idle-line: #2a2a42;
+  --off: #1c1c30; --off-text: #9a9ab4; --idle: #0b0b15; --idle-line: #4a4a70;
   --row: 30px; --fs: 12px;
 }
 :root[data-theme='light'] {
@@ -22,13 +22,15 @@ ul, ol { list-style: none; }
 .message { color: var(--text); }
 .stage { position: relative; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The label that says what the city is, wherever there is no window bar to carry it. */
+.stage .model { position: absolute; right: 4vw; bottom: 0; font: 11px var(--mono); color: var(--muted); }
 .steps, .keys, .scan, .wide-only { display: none; }
 
 /* ---- hero: title, city, one sentence, one button ---- */
 .k-hero { padding: 66px 4vw 24px; justify-content: flex-start; }
 .k-hero .words { display: contents; }
 .k-hero .k-pre { margin: 0 0 4px; font-size: 12px; }
-.k-hero .stage { order: 1; height: 40svh; min-height: 210px; margin: 0 -4vw; }
+.k-hero .stage { order: 1; height: min(40svh, 100svh - 378px); min-height: 150px; margin: 0 -4vw; }
 .k-hero .k-sub { order: 2; margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--text); }
 .k-hero k-typed { display: none; }
 .story { min-height: 6.4em; }
@@ -65,6 +67,8 @@ ul, ol { list-style: none; }
 .timeline [data-hit] { cursor: pointer; outline: none; }
 .timeline [data-hit]:focus-visible polygon { stroke: var(--neon); stroke-width: 3; }
 .timeline [data-hit]:focus-visible .wire { stroke: var(--neon); stroke-width: 4; }
+.timeline .lane-bg { fill: var(--card); }
+.timeline .seek.scrolls { cursor: pointer; touch-action: auto; }
 .timeline .playhead { stroke: var(--text); stroke-width: 2; pointer-events: none; }
 .timeline .seek { cursor: ew-resize; touch-action: pan-y; }
 .under { display: flex; gap: 12px; align-items: center; min-height: 66px; padding-top: 6px; }
@@ -142,7 +146,7 @@ details p { font-size: 14.5px; color: var(--muted); padding-bottom: 12px; max-wi
 .d-f { fill: var(--fwd); }
 .d-b { fill: var(--bwd); }
 .diagram .d-strong { font-weight: 600; }
-.diagram .d-note { fill: var(--muted); font-size: 14px; }
+.diagram .d-note { fill: var(--muted); font-size: 16px; }
 .measures th { color: var(--text); font-weight: 600; }
 .measures .pending { color: var(--muted); white-space: nowrap; font: 13px/1.8 var(--mono); }
 .panel > .message { font-size: 20px; font-weight: 500; }
@@ -199,44 +203,56 @@ details p { font-size: 14.5px; color: var(--muted); padding-bottom: 12px; max-wi
   .two { grid-template-columns: 1fr 1fr; }
 }
 
+/* A phone on its side: words and city next to each other, so that the button is on screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .k-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 2vw; height: 100svh; min-height: 0; padding: 60px 4vw 10px; }
+  .k-hero .words { display: block; }
+  .k-hero .stage { height: 100%; min-height: 0; margin: 0; }
+  .k-hero .k-sub { font-size: 13px; line-height: 1.5; margin-top: 4px; }
+  .k-hero .story { min-height: 6em; }
+  .k-hero .k-cta { margin-top: 6px; }
+  .k-hero :is(k-typed, .wide-only), .k-meta.wide-only { display: none; }
+}
+
 /* ---- presenter mode: one section at a time, sized for the back of a room ---- */
-.presenting { --k: min(1vw, 1.78vh); --row: calc(var(--k) * 2.6); --fs: calc(var(--k) * 1.25); font-size: calc(var(--k) * 1.3); overflow: hidden; }
+.presenting { --k: min(1vw, 1.78vh); --row: calc(var(--k) * 2.6); --fs: max(13px, var(--k) * 1.25); font-size: max(13px, var(--k) * 1.3); overflow: hidden; }
 .presenting :is(.k-nav, .k-foot, .k-hud, .k-progress, .k-net, .k-scan, .k-meta, .k-node, .k-tag, .enter, .wide-only, .astext, .assumptions, .next, k-typed) { display: none; }
 .presenting .k-stage:not([data-active]) { display: none; }
 /* Kept in the layout, because the dotted title measures itself. */
 .presenting .k-hero:not([data-active]) { position: fixed; inset: 0; visibility: hidden; }
-.presenting .steps { display: flex; align-items: center; gap: calc(var(--k) * 1.6); height: calc(var(--k) * 3.4); padding: 0 3vw; border-bottom: 1px solid var(--line); font: calc(var(--k) * 0.95) var(--mono); }
-.steps .k-pre { margin-bottom: 0; color: var(--muted); letter-spacing: 0; text-transform: none; text-shadow: none; margin-right: auto; font-size: calc(var(--k) * 1.05); }
+.presenting .steps { display: flex; align-items: center; gap: calc(var(--k) * 1.6); height: calc(var(--k) * 3.4); padding: 0 3vw; border-bottom: 1px solid var(--line); font: max(13px, var(--k) * 0.95) var(--mono); }
+.steps .k-pre { margin-bottom: 0; color: var(--muted); letter-spacing: 0; text-transform: none; text-shadow: none; margin-right: auto; font-size: max(13px, var(--k) * 1.05); }
 .steps a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 .steps a b { font-weight: 400; color: var(--violet); }
 .steps a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-color: var(--neon); text-underline-offset: 0.5em; }
-.presenting .keys { position: fixed; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: calc(var(--k) * 1.7); height: calc(var(--k) * 2.4); font: calc(var(--k) * 0.85) var(--mono); color: var(--muted); }
+.presenting .keys { position: fixed; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: calc(var(--k) * 1.7); height: calc(var(--k) * 2.4); font: max(12px, var(--k) * 0.85) var(--mono); color: var(--muted); }
 .keys kbd { font: inherit; color: var(--text); }
 .presenting .k-main { max-width: none; padding: 0 3vw; }
 .presenting :is(.k-hero, .k-stage) { height: calc(100vh - var(--k) * 5.8); min-height: 0; }
 .presenting .k-hero { padding: 0 0 0 3vw; }
 .presenting .k-hero .k-sub { max-width: none; font: calc(var(--k) * 1.65)/1.5 var(--sans); }
-.presenting .k-hero .k-pre { font-size: calc(var(--k) * 1.1); }
+.presenting .k-hero .k-pre { font-size: max(13px, var(--k) * 1.1); }
 .presenting .k-hero .k-cta { margin-top: calc(var(--k) * 1); }
 .presenting .story { min-height: 4.5em; }
 .presenting .k-stage { display: flex; flex-direction: column; gap: calc(var(--k) * 0.8); padding: calc(var(--k) * 0.8) 0 0; }
 .presenting .k-stage h2 { margin: 0; text-align: left; font-size: calc(var(--k) * 2.5); }
 .presenting .board { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); box-shadow: none; }
-.presenting .board > header { padding: calc(var(--k) * 0.4) calc(var(--k) * 1.2); font-size: calc(var(--k) * 0.95); }
+.presenting .board > header { padding: calc(var(--k) * 0.4) calc(var(--k) * 1.2); font-size: max(13px, var(--k) * 0.95); }
+.presenting .stage .model { font-size: max(13px, var(--k) * 0.95); right: 3vw; }
 .presenting .stage { min-height: 0; }
 .presenting .panel { overflow: auto; gap: calc(var(--k) * 1.1); justify-content: safe center; }
 .presenting .board .panel { min-height: 0; padding: calc(var(--k) * 1) calc(var(--k) * 1.6) calc(var(--k) * 1) calc(var(--k) * 0.6); }
 .presenting #schedule .chart { --row: calc(var(--k) * 2.6); }
 .presenting .chart { padding: 0 calc(var(--k) * 1.4) calc(var(--k) * 0.9); }
 .presenting .play { gap: calc(var(--k) * 0.9); }
-.presenting :is(.insight, .hint, .detail, .result p, .panel .k-card p) { font-size: calc(var(--k) * 1.3); line-height: 1.4; }
-.presenting :is(.small, .links span, .versus :is(th, td)) { font-size: calc(var(--k) * 1.1); }
-.presenting :is(.meters, .memory, .stats dt, .status, .measures .pending) { font-size: calc(var(--k) * 1); }
-.presenting :is(.k-btn, .segmented button, .field output) { font-size: calc(var(--k) * 1.1); min-height: calc(var(--k) * 2.9); }
+.presenting :is(.insight, .hint, .detail, .result p, .panel .k-card p) { font-size: max(13px, var(--k) * 1.3); line-height: 1.4; }
+.presenting :is(.small, .links span, .versus :is(th, td)) { font-size: max(13px, var(--k) * 1.1); }
+.presenting :is(.meters, .memory, .stats dt, .status, .measures .pending) { font-size: max(13px, var(--k) * 1.05); }
+.presenting :is(.k-btn, .segmented button, .field output) { font-size: max(13px, var(--k) * 1.1); min-height: calc(var(--k) * 2.9); }
 .presenting .field output { min-height: 0; }
-.presenting :is(#run, #to-game) { font-size: calc(var(--k) * 1.25); }
-.presenting .move { font-size: calc(var(--k) * 1.3); min-height: calc(var(--k) * 3); }
-.presenting .move kbd { display: inline; padding: 0 0.5em; border-radius: 4px; border: 1px solid currentColor; font-size: 0.8em; }
+.presenting :is(#run, #to-game) { font-size: max(14px, var(--k) * 1.25); }
+.presenting .move { font-size: max(13px, var(--k) * 1.3); min-height: calc(var(--k) * 3); }
+.presenting .move kbd { display: inline; padding: 0 0.5em; border-radius: 4px; border: 1px solid currentColor; font-size: max(13px, 0.8em); }
 .presenting .meters strong { font-size: calc(var(--k) * 1.6); }
 .presenting .stats dd { font-size: calc(var(--k) * 2.3); }
 .presenting .under { min-height: 0; padding-top: calc(var(--k) * 0.4); }
@@ -259,7 +275,8 @@ details p { font-size: 14.5px; color: var(--muted); padding-bottom: 12px; max-wi
 .presenting .diagram { max-height: calc(var(--k) * 10); }
 .presenting .method { gap: calc(var(--k) * 0.5); }
 .presenting .method li { padding-left: 2.8em; }
-.presenting .method li::before { width: 1.7em; height: 1.7em; font-size: calc(var(--k) * 1.1); }
+.presenting .method li::before { width: 1.7em; height: 1.7em; font-size: max(13px, var(--k) * 1.1); }
 .presenting .milestones li { grid-template-columns: 3em 1fr auto; padding: 0.35em 0; }
-.presenting .milestones b { font-size: calc(var(--k) * 1.2); }
+.presenting .milestones b { font-size: max(13px, var(--k) * 1.2); }
 .presenting .links { grid-template-columns: repeat(5, 1fr); }
+.presenting .timeline { min-width: 0 !important; }
