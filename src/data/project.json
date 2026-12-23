@@ -1,0 +1,25 @@
+{
+  "_help": "Edit this file to update the project screen. status: planned | in progress | done | null (null shows only the date).",
+  "updated": "2026-12-23",
+  "goal": "Add pipeline-parallel traffic to SimAI's ns-3 simulation, following the 1F1B schedule used by Megatron.",
+  "method": [
+    { "title": "One workload per stage", "text": "Extend AICB so each pipeline stage gets its own workload file, with explicit sends and receives." },
+    { "title": "Point-to-point in astra-sim", "text": "Reuse the send and receive functions that already run inside collective operations." },
+    { "title": "The 1F1B loop", "text": "Run warm-up, steady state and cool-down for several micro-batches, without deadlock." },
+    { "title": "Benchmarks", "text": "Compare the simulated transfer time with the estimate, and measure the extra simulation time and memory." }
+  ],
+  "milestones": [
+    { "id": "M0", "date": "4 December 2026", "title": "Baseline reproduced", "status": null },
+    { "id": "M1", "date": "by 4 January 2027", "title": "One forward and one backward flow in ns-3", "status": "planned" },
+    { "id": "M2", "date": "8 February 2027", "title": "Full 1F1B schedule, two stages", "status": "planned" },
+    { "id": "M3", "date": "15 February 2027", "title": "Benchmark results", "status": "planned" }
+  ],
+  "links": [
+    { "label": "SimAI", "note": "Wang et al., NSDI 2025", "url": "https://github.com/aliyun/SimAI" },
+    { "label": "Megatron-LM", "note": "1F1B schedule, Narayanan et al., 2021", "url": "https://arxiv.org/abs/2104.04473" },
+    { "label": "GPipe", "note": "All-forward-first schedule, Huang et al., 2019", "url": "https://arxiv.org/abs/1811.06965" },
+    { "label": "ASTRA-sim", "note": "Won et al., 2023", "url": "https://arxiv.org/abs/2303.14006" },
+    { "label": "ns-3", "note": "Network simulator", "url": "https://www.nsnam.org/" }
+  ],
+  "source": "https://github.com/MahmoudElSayed100/gpu-city"
+}

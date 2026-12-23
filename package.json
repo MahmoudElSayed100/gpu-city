@@ -1,0 +1,31 @@
+{
+  "name": "gpu-city",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive city that explains pipeline-parallel training traffic and the 1F1B schedule.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "build:offline": "vite build --mode offline",
+    "preview": "vite preview",
+    "qr": "node scripts/qr.mjs",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.12",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
