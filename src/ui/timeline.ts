@@ -36,7 +36,8 @@ export class Timeline {
       const w = Math.round(e.contentRect.width);
       if (w && w !== this.width) {
         this.width = w;
-        this.render();
+        // Drawing sets the height, which would observe itself again within the same frame.
+        requestAnimationFrame(() => this.render());
       }
     }).observe(this.node);
     this.node.addEventListener('keydown', (e) => {
