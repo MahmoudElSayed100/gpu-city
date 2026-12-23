@@ -14,10 +14,11 @@ test.beforeEach(({ page }) => {
 });
 
 test('opens with one button and runs to the message', async ({ page }) => {
+  test.setTimeout(75_000); // 9 seconds on a phone, much longer where WebKit draws without a graphics card
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('GPU City');
   await page.click('#run');
-  await expect(page.getByText('This project will make it travel through the simulated network.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('This project will make it travel through the simulated network.')).toBeVisible({ timeout: 60_000 });
   await page.click('#to-game');
   await expect(page.locator('#move-1F')).toBeInViewport({ ratio: 1 });
 });
@@ -147,7 +148,7 @@ test('blocks of a dense timeline stay readable and can be tapped on a phone', as
   await page.locator('#speed').fill('0');
   await page.locator('#training button[value="4"]').click();
   const block = page.getByRole('button', { name: 'Backward 5 on GPU 3' });
-  expect((await block.boundingBox())!.width).toBeGreaterThan(15);
+  await expect.poll(async () => (await block.boundingBox())?.width).toBeGreaterThan(15); // it redraws once at its new width
   await block.click();
   await expect(page.locator('.detail')).toContainText('GPU 3 runs backward 5');
   const name = (await page.locator('#training .lane').first().boundingBox())!;
