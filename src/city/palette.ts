@@ -89,10 +89,10 @@ export const PALETTES: Record<Theme, Palette> = {
     cube: ['#a9cdff', '#3f87ee', '#1f5fc4'],
     cab: ['#f4f8ff', '#b9d5ff', '#e6f0ff'],
     cabin: ['#ffe6d2', '#ffcaa2', '#c9763a'],
-    halo: '#f7f6fc',
-    ink: '#16152b',
+    halo: '#f4f3fb',
+    ink: '#17152b',
     strong: '#000000',
-    muted: '#57557a',
+    muted: '#5e5a78',
     glow: { mode: 'source-over', tower: 0.4, vehicle: 0.55 },
   },
 };

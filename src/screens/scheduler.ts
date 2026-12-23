@@ -27,9 +27,9 @@ export function scheduler(ctx: Ctx): Screen {
   const message = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
   const play = el('div', { class: 'play' });
   const result = el('div', { class: 'result', tabindex: -1, hidden: true });
-  const undo = el('button', { class: 'btn ghost small', onclick: () => { stopDemo(); moves.pop(); rebuild(); } }, 'Undo');
-  const restart = el('button', { class: 'btn ghost small', onclick: () => reset() }, 'Start over');
-  const show = el('button', { class: 'btn ghost small', id: 'demo', onclick: () => toggleDemo() }, 'Show me 1F1B');
+  const undo = el('button', { class: 'k-btn ghost', onclick: () => { stopDemo(); moves.pop(); rebuild(); } }, 'Undo');
+  const restart = el('button', { class: 'k-btn ghost', onclick: () => reset() }, 'Start over');
+  const show = el('button', { class: 'k-btn ghost', id: 'demo', onclick: () => toggleDemo() }, 'Show me 1F1B');
 
   // --- animation: the same city view, driven by wall-clock times instead of model times ---
   let jobs: PlacedJob[] = [];
@@ -149,7 +149,7 @@ export function scheduler(ctx: Ctx): Screen {
     const pct = (x: number) => `${Math.round(x * 100)}%`;
     const cell = (a: string, b: string, name: string) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, a), el('td', {}, b));
     result.replaceChildren(
-      el('h2', {}, demonstrated ? 'This is 1F1B.' : c.title),
+      el('h3', {}, demonstrated ? 'This is 1F1B.' : c.title),
       el('p', {}, demonstrated
         ? `It takes ${c.mine.makespan} steps and never holds more than ${peak} micro-batches on a GPU. Running all forward passes first takes just as long, but holds ${Math.max(...rival.peakHeld)}. The gain is memory, not time.`
         : c.text),
@@ -161,8 +161,8 @@ export function scheduler(ctx: Ctx): Screen {
           cell(c.mine.peakHeld.join(' and '), rival.peakHeld.join(' and '), 'Peak held, GPU 1 and 2'))),
       el('div', { class: 'other' }, el('p', { class: 'small' }, `${rivalName} on the same round`), other.node),
       el('div', { class: 'row' },
-        el('button', { class: 'btn', id: 'to-training', onclick: ctx.next }, 'Change the training'),
-        el('button', { class: 'btn ghost', id: 'again', onclick: () => reset() }, 'Play again')),
+        el('button', { class: 'k-btn primary', id: 'to-training', onclick: ctx.next }, 'Change the training'),
+        el('button', { class: 'k-btn ghost', id: 'again', onclick: () => reset() }, 'Play again')),
     );
     other.set(rival, { span, unit: 'steps', label: `${rivalName} on the same round` });
     other.setTime(null);
@@ -204,7 +204,6 @@ export function scheduler(ctx: Ctx): Screen {
     el('div', { class: 'row tools' }, undo, restart, show),
   );
   ctx.panel.append(
-    el('h1', {}, 'Be the scheduler'),
     play,
     result,
   );

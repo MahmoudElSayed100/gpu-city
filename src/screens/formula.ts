@@ -35,26 +35,25 @@ export function formula(ctx: Ctx): Screen {
   const row = (what: string, how: string) =>
     el('tr', {}, el('th', { scope: 'row' }, what), el('td', {}, how), el('td', { class: 'pending' }, 'Not measured yet'));
   ctx.panel.append(
-    el('h1', {}, 'Formula or reality?'),
     el('p', { class: 'lead' }, 'Does a formula predict pipeline traffic well enough, or do you have to simulate it?'),
     el('div', { class: 'two' },
-      el('section', {},
-        el('h2', {}, 'Open-source SimAI today'),
+      el('div', { class: 'k-card', 'data-k-reveal': true },
+        el('h3', {}, 'Open-source SimAI today'),
         formulaDiagram(),
         el('p', {}, 'The cost of pipeline traffic is calculated from the message size, the number of micro-batches and an overlap ratio chosen by the user. The formula does not know when messages leave, or what else is on the network. ',
           el('a', { href: SOURCE, target: '_blank', rel: 'noopener' }, 'See it in the source'))),
-      el('section', {},
-        el('h2', {}, 'This project'),
+      el('div', { class: 'k-card', 'data-k-reveal': true },
+        el('h3', {}, 'This project'),
         trafficDiagram(),
         el('p', {}, 'Each GPU sends its activations and gradients in 1F1B order. astra-sim turns them into network transfers, and ns-3 simulates those packet by packet.'))),
-    el('h2', {}, 'What will be measured'),
+    el('h3', {}, 'What will be measured'),
     el('div', { class: 'scroll' },
       el('table', { class: 'measures' }, el('tbody', {},
         row('Pipeline transfer time', 'ns-3 simulation against SimAI’s estimate'),
         row('Simulation time', 'With and without pipeline traffic'),
         row('Simulator memory', 'With and without pipeline traffic')))),
     el('p', { class: 'message' }, 'Results arrive with the final defense.'),
-    el('div', { class: 'row next' }, el('button', { class: 'btn', id: 'to-project', onclick: ctx.next }, 'How the project gets there')),
+    el('div', { class: 'row next' }, el('button', { class: 'k-btn primary', id: 'to-project', onclick: ctx.next }, 'How the project gets there')),
   );
   return {};
 }

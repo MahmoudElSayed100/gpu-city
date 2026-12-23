@@ -22,7 +22,7 @@ export function training(ctx: Ctx): Screen {
   let selected: Selection | null = null;
 
   const timeline = new Timeline();
-  const play = el('button', { class: 'btn small', id: 'play', onclick: () => player.toggle() }, 'Play');
+  const play = el('button', { class: 'k-btn ghost', id: 'play', onclick: () => player.toggle() }, 'Play');
   const detail = el('p', { class: 'detail', role: 'status', 'aria-live': 'polite' });
   const table = el('details', { class: 'astext' }, el('summary', {}, 'Timeline as text'), el('div', { class: 'scroll' }));
   const stats = { time: el('strong'), idle: el('strong'), held: el('strong') };
@@ -100,7 +100,6 @@ export function training(ctx: Ctx): Screen {
 
   ctx.chart.append(timeline.node, el('div', { class: 'under' }, play, detail));
   ctx.panel.append(
-    el('div', { class: 'intro' }, el('h1', {}, 'Change the training')),
     scheduleGroup,
     el('div', { class: 'sliders' },
       el('div', { class: 'field' }, el('label', { for: 'mb' }, 'Micro-batches'), mbOut, mbInput),
@@ -111,12 +110,23 @@ export function training(ctx: Ctx): Screen {
       el('div', {}, el('dt', {}, 'GPU time spent waiting'), el('dd', {}, stats.idle)),
       el('div', {}, el('dt', {}, 'Peak micro-batches held'), el('dd', {}, stats.held))),
     note,
-    el('div', { class: 'row' }, el('button', { class: 'btn', id: 'to-formula', onclick: ctx.next }, 'Is a formula enough?')),
+    el('div', { class: 'row' }, el('button', { class: 'k-btn primary', id: 'to-formula', onclick: ctx.next }, 'Is a formula enough?')),
     el('details', { class: 'assumptions' }, el('summary', {}, 'What this model assumes'),
       el('p', {}, `Every forward and backward pass takes ${PASS_MS} ms. One transfer is ${MESSAGE.sequences} sequences × ${MESSAGE.tokens.toLocaleString('en')} tokens × ${MESSAGE.hidden.toLocaleString('en')} values × ${MESSAGE.bytesPerValue} bytes, about 67 MB. These are example values, not measurements.`),
       el('p', {}, 'Each direction of a road carries one message at a time, and a GPU keeps computing while it sends. There are no packets, no congestion and no other traffic. Simulating those is the job of ns-3 in the project itself.')),
     table,
   );
-  update();
-  return { space: () => player.toggle(), destroy: () => player.pause() };
+  update(false);
+  let started = false;
+  return {
+    space: () => player.toggle(),
+    visible: (yes) => {
+      if (!yes) return player.pause();
+      if (started || reducedMotion() || ctx.presenting()) return;
+      started = true;
+      player.seek(0);
+      player.play();
+    },
+    destroy: () => player.pause(),
+  };
 }

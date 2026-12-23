@@ -12,7 +12,7 @@ A large AI model can be split over several GPUs. Each GPU sends its results (act
 
 [SimAI](https://github.com/aliyun/SimAI) simulates the training of large models. In its open-source version, pipeline traffic is not simulated: [a formula](https://github.com/aliyun/SimAI/blob/a57d765c5478f319c5f5ab6fdc53f9cc7f461743/astra-sim-alibabacloud/astra-sim/workload/Layer.cc#L734-L737) estimates its cost. The university project behind this page adds the real traffic to the ns-3 simulation, in the 1F1B order used by Megatron. GPU City is its interactive companion.
 
-| Screen | What you do |
+| Section | What you do |
 | --- | --- |
 | The city | Watch activations drive forward and gradients drive back |
 | Be the scheduler | Give two GPUs their jobs, then compare your schedule with 1F1B |
@@ -47,7 +47,7 @@ Open the page with [`?present`](https://elsayed.engineer/gpu-city/?present), or 
 | 1 to 5 | Jump to a step |
 | Space | Play or pause, and show 1F1B on step 2 |
 | A S K L | Forward and backward on GPU 1 and GPU 2 |
-| R, Q, T, F, Esc | Reset, QR code, light or dark, full screen, leave |
+| R, Q, L, F, Esc | Reset, QR code, light or dark, full screen, leave |
 
 ## Run it
 
@@ -62,7 +62,7 @@ npm run build:offline  # dist-offline/index.html, one file that opens without a 
 npm run e2e            # browser tests on the built site
 ```
 
-TypeScript, a 2D canvas and SVG, without a framework. No server, no account and no tracking. Milestones live in [`src/data/project.json`](src/data/project.json).
+TypeScript, a 2D canvas and SVG, without a framework. The look comes from the design kit of [elsayed.engineer](https://elsayed.engineer), copied unchanged into `src/kit`: outside presenter mode, press **T** for its terminal and try `run`, `1f1b`, `present` or `qr`. No server, no account and no tracking. Milestones live in [`src/data/project.json`](src/data/project.json).
 
 ## Credits
 
@@ -70,5 +70,7 @@ TypeScript, a 2D canvas and SVG, without a framework. No server, no account and 
 - **1F1B in Megatron-LM** (PipeDream-Flush): D. Narayanan et al., [2021](https://arxiv.org/abs/2104.04473)
 - **GPipe**, all forward first: Y. Huang et al., [2019](https://arxiv.org/abs/1811.06965)
 - **ASTRA-sim 2.0**: W. Won et al., [2023](https://arxiv.org/abs/2303.14006), and **[ns-3](https://www.nsnam.org/)**
+
+Smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) (MIT). Space Grotesk and JetBrains Mono under the SIL Open Font License.
 
 This page is not affiliated with these projects. Code under the [MIT license](LICENSE).

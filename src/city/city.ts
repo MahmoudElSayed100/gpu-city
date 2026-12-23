@@ -47,7 +47,8 @@ export class City {
     this.ctx = canvas.getContext('2d')!;
     this.setTheme('dark');
     new ResizeObserver(() => this.resize()).observe(canvas);
-    document.fonts?.ready.then(() => this.request());
+    // A canvas does not redraw by itself when its font arrives.
+    document.fonts?.load('600 16px "Space Grotesk"').then(() => this.request());
   }
 
   setTheme(theme: Theme) {
@@ -107,9 +108,11 @@ export class City {
     const top = (-span / 2 - 1) / 2 - TOWER_H - 2.4;
     const bottom = (span / 2 + LANE.B + 0.4) / 2;
     const tall = bottom - top + 0.3;
-    this.u = Math.min(this.w / (right - left), this.h / tall, 64);
+    // On a small stage the names keep a readable size, so they need a fixed strip above the towers.
+    const names = 38;
+    this.u = Math.min(this.w / (right - left), this.h / tall, (this.h - names) / (tall - 2.4), 64);
     this.ox = this.w / 2 - ((left + right) / 2) * this.u;
-    this.oy = this.h / 2 - ((top + bottom) / 2) * this.u;
+    this.oy = Math.max(this.h / 2 - ((top + bottom) / 2) * this.u, names - (top + 2.4) * this.u);
     this.paintLayer();
   }
 
@@ -171,7 +174,7 @@ export class City {
 
     // Fade the edges into the page.
     c.globalCompositeOperation = 'destination-out';
-    for (const [x0, y0, x1, y1] of [[0, 0, 0, this.h * 0.3], [0, this.h, 0, this.h * 0.86], [0, 0, this.w * 0.1, 0], [this.w, 0, this.w * 0.9, 0]]) {
+    for (const [x0, y0, x1, y1] of [[0, 0, 0, this.h * 0.3], [0, this.h, 0, this.h * 0.8], [0, 0, this.w * 0.14, 0], [this.w, 0, this.w * 0.9, 0]]) {
       const g = c.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, 'rgba(0,0,0,1)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -374,7 +377,7 @@ export class City {
   /** Name of a vehicle: a pill for activations, a pointed tag for gradients. */
   private tag(c: Ctx, x: number, y: number, text: string, kind: Kind, focused: boolean) {
     const size = Math.max(11, Math.min(22, this.u * 0.55));
-    c.font = `600 ${size}px "Space Grotesk Variable", system-ui, sans-serif`;
+    c.font = `600 ${size}px "Space Grotesk", system-ui, sans-serif`;
     const w = c.measureText(text).width + size * 0.9;
     const h = size * 1.4;
     c.beginPath();
@@ -405,7 +408,7 @@ export class City {
       c.fillStyle = fill;
       c.fillText(text, x, y - dy);
     };
-    const family = '"Space Grotesk Variable", system-ui, sans-serif';
+    const family = '"Space Grotesk", system-ui, sans-serif';
     write(`GPU ${s + 1}`, size * 1.15, `700 ${size}px ${family}`, focused ? this.pal.strong : this.pal.ink);
     write(status, 0, `500 ${size * 0.86}px ${family}`, job ? this.pal[job.kind].text : this.pal.muted);
   }
